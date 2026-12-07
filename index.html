@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Flamey</title>
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
   <style>
     html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #101210; }
     canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
@@ -11,6 +12,19 @@
     #loading[hidden], button[hidden] { display: none; }
     #fullscreen { position: absolute; right: 12px; bottom: 12px; padding: 6px 9px;
       border: 1px solid #5a5d64; border-radius: 3px; background: #20232a; color: white; cursor: pointer; }
+    #analytics-privacy, #analytics-consent { position: fixed; z-index: 20; left: 12px; bottom: 12px;
+      border: 1px solid #5a5d64; border-radius: 3px; background: #20232a; color: white; font: 14px/1.4 sans-serif; }
+    #analytics-privacy { padding: 6px 9px; cursor: pointer; }
+    #analytics-consent { box-sizing: border-box; width: min(440px, calc(100vw - 24px)); padding: 16px;
+      max-height: calc(100vh - 24px); overflow: auto; }
+    #analytics-consent[hidden] { display: none; }
+    #analytics-consent p { margin: 10px 0; }
+    #analytics-consent a { color: #b7d9ff; }
+    #analytics-consent div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    #analytics-consent button { flex: 1; padding: 8px; background: #30343c; color: white;
+      border: 1px solid #858a95; cursor: pointer; font: inherit; }
+    #analytics-consent button:disabled { opacity: .5; cursor: default; }
+    #analytics-consent button:focus-visible, #analytics-privacy:focus-visible { outline: 2px solid #ffb852; outline-offset: 2px; }
   </style>
 </head>
 <body>
@@ -18,15 +32,23 @@
   <div id="loading" role="status"><progress max="1" value="0" aria-label="Loading"></progress></div>
   <button id="fullscreen" type="button" aria-label="Fullscreen" hidden>⛶</button>
   <script>
+    window.FlameyAnalyticsConfig = {
+      projectToken: 'phc_vhURYP9hzrxif7BxDNiBFvmTfeoxPoYZrTrK8HqRKn99',
+      appVersion: "1.0",
+      buildVersion: "2026-12-07_15-58-41-983.data.unityweb"
+    };
+  </script>
+  <script src="analytics.js"></script>
+  <script>
     const canvas = document.getElementById("unity-canvas");
     const loading = document.getElementById("loading");
     const progressBar = loading.querySelector("progress");
     const fullscreen = document.getElementById("fullscreen");
     const config = {
       arguments: [],
-      dataUrl: "Build/2026-12-07_10-24-11-510.data.unityweb",
-      frameworkUrl: "Build/2026-12-07_10-24-11-510.framework.js.unityweb",
-      codeUrl: "Build/2026-12-07_10-24-11-510.wasm.unityweb",
+      dataUrl: "Build/2026-12-07_15-58-41-983.data.unityweb",
+      frameworkUrl: "Build/2026-12-07_15-58-41-983.framework.js.unityweb",
+      codeUrl: "Build/2026-12-07_15-58-41-983.wasm.unityweb",
       streamingAssetsUrl: "StreamingAssets",
       companyName: "Bit-Box-Studio",
       productName: "Flamey",
@@ -34,16 +56,21 @@
     };
 
     const loader = document.createElement("script");
-    loader.src = "Build/2026-12-07_10-24-11-510.loader.js";
+    loader.src = "Build/2026-12-07_15-58-41-983.loader.js";
     function showError(error) {
       console.error(error);
       loading.textContent = "Flamey could not load.";
+      window.FlameyAnalytics?.failed('unity_initialization');
     }
-    loader.onerror = () => showError("Unity loader could not be downloaded.");
+    loader.onerror = () => {
+      window.FlameyAnalytics?.failed('loader_download');
+      showError("Unity loader could not be downloaded.");
+    };
     loader.onload = () => {
       createUnityInstance(canvas, config, progress => { progressBar.value = progress; })
         .then(instance => {
           loading.hidden = true;
+          window.FlameyAnalytics?.loaded();
           if (document.fullscreenEnabled) {
             fullscreen.hidden = false;
             fullscreen.onclick = () => instance.SetFullscreen(1);
