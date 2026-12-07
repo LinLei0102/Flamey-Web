@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flamey</title>
+  <style>
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #101210; }
+    canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+    #loading { position: absolute; inset: 0; display: grid; place-items: center; color: white; pointer-events: none; }
+    #loading[hidden], button[hidden] { display: none; }
+    #fullscreen { position: absolute; right: 12px; bottom: 12px; padding: 6px 9px;
+      border: 1px solid #5a5d64; border-radius: 3px; background: #20232a; color: white; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <canvas id="unity-canvas" width="960" height="600" tabindex="-1"></canvas>
+  <div id="loading" role="status"><progress max="1" value="0" aria-label="Loading"></progress></div>
+  <button id="fullscreen" type="button" aria-label="Fullscreen" hidden>⛶</button>
+  <script>
+    const canvas = document.getElementById("unity-canvas");
+    const loading = document.getElementById("loading");
+    const progressBar = loading.querySelector("progress");
+    const fullscreen = document.getElementById("fullscreen");
+    const config = {
+      arguments: [],
+      dataUrl: "Build/2026-12-07_10-24-11-510.data.unityweb",
+      frameworkUrl: "Build/2026-12-07_10-24-11-510.framework.js.unityweb",
+      codeUrl: "Build/2026-12-07_10-24-11-510.wasm.unityweb",
+      streamingAssetsUrl: "StreamingAssets",
+      companyName: "Bit-Box-Studio",
+      productName: "Flamey",
+      productVersion: "1.0",
+    };
+
+    const loader = document.createElement("script");
+    loader.src = "Build/2026-12-07_10-24-11-510.loader.js";
+    function showError(error) {
+      console.error(error);
+      loading.textContent = "Flamey could not load.";
+    }
+    loader.onerror = () => showError("Unity loader could not be downloaded.");
+    loader.onload = () => {
+      createUnityInstance(canvas, config, progress => { progressBar.value = progress; })
+        .then(instance => {
+          loading.hidden = true;
+          if (document.fullscreenEnabled) {
+            fullscreen.hidden = false;
+            fullscreen.onclick = () => instance.SetFullscreen(1);
+          }
+        })
+        .catch(showError);
+    };
+    document.body.appendChild(loader);
+  </script>
+</body>
+</html>
