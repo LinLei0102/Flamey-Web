@@ -1,0 +1,13 @@
+# 上游原始构建（82MB，可随时从 bedlender/Flamey-Web 重新 clone 到 repo/）
+repo/
+# 本地构建中间产物
+dist/
+work/*
+!work/zh.json
+!work/zh_extra.json
+publish/
+__pycache__/
+*.pyc
+work/blob_payload.json
+work/tree.json
+work/commit.json

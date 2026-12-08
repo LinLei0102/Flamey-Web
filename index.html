@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -29,8 +29,8 @@
 </head>
 <body>
   <canvas id="unity-canvas" width="960" height="600" tabindex="-1"></canvas>
-  <div id="loading" role="status"><progress max="1" value="0" aria-label="Loading"></progress></div>
-  <button id="fullscreen" type="button" aria-label="Fullscreen" hidden>⛶</button>
+  <div id="loading" role="status"><progress max="1" value="0" aria-label="加载中"></progress></div>
+  <button id="fullscreen" type="button" aria-label="全屏" hidden>⛶</button>
   <script>
     window.FlameyAnalyticsConfig = {
       projectToken: 'phc_vhURYP9hzrxif7BxDNiBFvmTfeoxPoYZrTrK8HqRKn99',
@@ -38,6 +38,7 @@
       buildVersion: "2026-12-07_15-58-41-983.data.unityweb"
     };
   </script>
+  <script>window.FlameyZhBuild = true;</script>
   <script src="analytics.js"></script>
   <script>
     const canvas = document.getElementById("unity-canvas");
@@ -59,12 +60,12 @@
     loader.src = "Build/2026-12-07_15-58-41-983.loader.js";
     function showError(error) {
       console.error(error);
-      loading.textContent = "Flamey could not load.";
+      loading.textContent = "Flamey 加载失败。";
       window.FlameyAnalytics?.failed('unity_initialization');
     }
     loader.onerror = () => {
       window.FlameyAnalytics?.failed('loader_download');
-      showError("Unity loader could not be downloaded.");
+      showError("Unity 加载器下载失败。");
     };
     loader.onload = () => {
       createUnityInstance(canvas, config, progress => { progressBar.value = progress; })

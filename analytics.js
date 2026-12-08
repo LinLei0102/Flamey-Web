@@ -200,16 +200,27 @@
       'Разрешить отправку этапов прохождения, активного времени игры, языка, версии и источника перехода в PostHog (ЕС)? ' +
       'Используются случайные ID сессии/прохождения и хранилище браузера, без записи экрана, автоматического сбора взаимодействий и геолокации. ' +
       'Можно отказаться и играть как обычно. Выбор можно изменить здесь в любой момент.',
-      'Политика конфиденциальности PostHog', 'Отказаться / отключить', 'Разрешить аналитику']
+      'Политика конфиденциальности PostHog', 'Отказаться / отключить', 'Разрешить аналитику'],
+    zh: ['统计', '帮助改进 Flamey？',
+      '是否允许把游戏里程碑、活跃游玩时长、语言、构建版本与流量来源发送到 PostHog（欧盟）？' +
+      '仅使用随机会话/对局 ID 与浏览器存储，不会录屏、不会自动追踪交互行为、不收集位置信息。' +
+      '这是可选项：拒绝后照常游玩。随时可以在这里更改选择。',
+      'PostHog 隐私政策', '拒绝 / 关闭', '允许统计']
   };
+  // Chinese build: the game's "en" slot holds Chinese and its "ru" slot holds English,
+  // so the consent widget follows the slot the player picked.
+  const zhBuild = window.FlameyZhBuild === true;
   function translate() {
-    const text = labels[language];
+    const uiLang = zhBuild ? (language === 'ru' ? 'en' : 'zh') : language;
+    const text = labels[uiLang] || labels.en;
     privacy.textContent = text[0];
     ['analytics-title', 'analytics-description', 'analytics-policy', 'analytics-no', 'analytics-yes']
       .forEach((id, index) => { document.getElementById(id).textContent = text[index + 1]; });
     document.getElementById('analytics-yes').disabled = forcedOff;
     if (forcedOff) document.getElementById('analytics-description').textContent +=
-      language === 'ru' ? ' Сбор отключён настройкой приватности браузера.' : ' Your browser privacy preference disables collection.';
+      uiLang === 'ru' ? ' Сбор отключён настройкой приватности браузера.'
+        : uiLang === 'zh' ? ' 你的浏览器隐私设置已禁用收集。'
+        : ' Your browser privacy preference disables collection.';
   }
   privacy.onclick = () => { panel.hidden = !panel.hidden; };
   document.getElementById('analytics-no').onclick = () => choose('no');
